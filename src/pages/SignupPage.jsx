@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { useNavigate, Link } from 'react-router-dom';
-import { auth } from '../firebase/config';
+import { auth, firebaseConfigured } from '../firebase/config';
 import { useAuth } from '../context/AuthContext';
 
 export default function SignupPage() {
@@ -23,6 +23,11 @@ export default function SignupPage() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (!firebaseConfigured || !auth) {
+      setError('Firebase is not configured yet. Add your credentials to the .env file.');
+      return;
+    }
+
     setError('');
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, form.email, form.password);
@@ -39,6 +44,15 @@ export default function SignupPage() {
       setError(err.message);
     }
   };
+
+  if (!firebaseConfigured) {
+    return (
+      <div className="page">
+        <h2>Sign up</h2>
+        <p>Firebase is not configured yet. Add your project credentials to the .env file to enable account creation.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="page">

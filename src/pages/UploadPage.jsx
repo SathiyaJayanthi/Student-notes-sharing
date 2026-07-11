@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { addDoc, collection } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useNavigate } from 'react-router-dom';
-import { db, storage } from '../firebase/config';
+import { db, storage, firebaseConfigured } from '../firebase/config';
 import { useAuth } from '../context/AuthContext';
 
 export default function UploadPage() {
@@ -17,7 +17,7 @@ export default function UploadPage() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!currentUser || !form.file) return;
+    if (!firebaseConfigured || !db || !storage || !currentUser || !form.file) return;
 
     const fileRef = ref(storage, `notes/${currentUser.uid}/${Date.now()}-${form.file.name}`);
     await uploadBytes(fileRef, form.file);
@@ -40,6 +40,15 @@ export default function UploadPage() {
 
     navigate('/library');
   };
+
+  if (!firebaseConfigured) {
+    return (
+      <div className="page">
+        <h2>Upload a Note</h2>
+        <p>Firebase is not configured yet. Add your project credentials to the .env file to upload notes.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="page">

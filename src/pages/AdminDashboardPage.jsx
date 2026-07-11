@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
-import { db } from '../firebase/config';
+import { db, firebaseConfigured } from '../firebase/config';
 
 export default function AdminDashboardPage() {
   const [notes, setNotes] = useState([]);
 
   useEffect(() => {
+    if (!firebaseConfigured || !db) {
+      return;
+    }
+
     const loadNotes = async () => {
       const snapshot = await getDocs(collection(db, 'notes'));
       setNotes(snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })));
@@ -13,6 +17,15 @@ export default function AdminDashboardPage() {
 
     loadNotes();
   }, []);
+
+  if (!firebaseConfigured) {
+    return (
+      <div className="page">
+        <h2>Admin Dashboard</h2>
+        <p>Firebase is not configured yet. Add your project credentials to the .env file to view the admin dashboard.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="page">

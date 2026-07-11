@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '../firebase/config';
+import { auth, firebaseConfigured } from '../firebase/config';
 import { useNavigate, Link } from 'react-router-dom';
 
 export default function LoginPage() {
@@ -11,6 +11,11 @@ export default function LoginPage() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (!firebaseConfigured || !auth) {
+      setError('Firebase is not configured yet. Add your credentials to the .env file.');
+      return;
+    }
+
     setError('');
     try {
       await signInWithEmailAndPassword(auth, email, password);
@@ -19,6 +24,15 @@ export default function LoginPage() {
       setError(err.message);
     }
   };
+
+  if (!firebaseConfigured) {
+    return (
+      <div className="page">
+        <h2>Login</h2>
+        <p>Firebase is not configured yet. Add your project credentials to the .env file to enable authentication.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="page">
